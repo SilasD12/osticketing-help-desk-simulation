@@ -1,24 +1,21 @@
-# Ticket Workflows
+# Ticket Scenarios
 
-Tickets are submitted from the domain-joined Windows 11 client using `homelab.local` user accounts, routed by Help Topic and SLA in osTicket, worked against Windows Server 2025 / Windows 11, and documented using [template.md](template.md).
+End-to-end support tickets built to run against the `company.local` Active Directory lab ([Active-Directory-Lab-Environment](https://github.com/SilasD12/Active-Directory-Lab-Environment)) and the routed osTicket container (`http://10.126.148.11/`).
 
-## Support Scenarios
+Each ticket is submitted from `LAB-PC` (`192.168.100.6`) as a `company.local` user, routed in osTicket by Help Topic and SLA, worked on `AD-1` (`192.168.100.5`) / `FS-01` (`192.168.100.101`) / `LAB-PC`, and closed using [template.md](template.md).
 
-| # | Scenario | Requester (OU) | Help Topic | Priority / SLA | Tier | Troubleshooting Focus |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Account Lockout & Password Reset | Alice Smith (Accounting) | Password Reset | Normal / SEV-C | Level 1 | Verify identity, locate user in ADUC (`Accounting` OU), unlock account / reset password, confirm workstation logon |
-| 2 | Software Installation | Jack Smart (Accounting) | Software Installation | Normal / SEV-C | Level 1 | Authenticate with admin credentials on Win11, install requested application (Adobe Reader), verify launch |
-| 3 | Network Connectivity | Diana Prince (Accounting) | Network Connectivity Issue | High / SEV-B | Level 2 | Run `ipconfig /all`, verify NIC state, confirm DNS points to DC, test gateway/DC reachability with `ping` and `nslookup` |
-| 4 | New Hire Onboarding | Jane Doe (Management) | New Hire Onboarding | Normal / SEV-C | Level 1 | Provision AD account in target OU, enforce password change at first logon, assign security groups, send account details (excluding password) |
-| 5 | Shared Printer Offline | Bob Jones (Management) | Equipment Request | Low / SEV-C | Level 1 | Inspect print queue and printer configuration, restart Windows `Print Spooler` service, confirm printer returns online |
-| 6 | Remote VPN Access | Alice Smith (Accounting) | Access / Permission Issue | High / SEV-B | Level 2 | Log manager approval as an internal ticket note, add account to `VPN-Users` AD security group, confirm access |
-| 7 | Shared Drive Access Denied | Diana Prince (Accounting) | Access / Permission Issue | High / SEV-B | Level 2 | Review share and NTFS permissions on the server, inspect user AD group membership, add to appropriate file-access group, verify access |
-| 8 | Recurring BSOD (Escalation) | John Smith (Management) | Equipment Request -> High | High / SEV-B | Level 1 -> Level 2 | Level 1 collects Event Viewer crash logs and frequency, escalates with internal notes; Level 2 reviews logs and documents hardware replacement/warranty steps |
-| 9 | Outlook Not Syncing | Mark Strong (Management) | Network Connectivity Issue | Normal / SEV-C | Level 1 | Check network connectivity and DNS resolution, verify client mail settings, rebuild/restart Outlook profile |
-| 10 | Suspicious Account Logons | IT Monitoring (Internal) | Security Concern | Emergency / SEV-A | Level 2 | Immediately disable affected AD account, inspect DC Security Event Log for Event IDs `4624` and `4625`, build incident timeline, reset credentials before re-enabling |
+## Core Tickets
+
+| # | Ticket | Requester | Priority / SLA | Tier | Key Skills |
+| --- | --- | --- | --- | --- | --- |
+| 1 | [Account Lockout & Password Reset](ticket-01-account-lockout-password-reset.md) | George Brown (Finance) | Normal / SEV-C | Level 1 | ADUC & `Reset-CompUserAccess.ps1`, identity verification, forced password change |
+| 2 | [Shared Drive Access Denied (`\\FS-01\Finance`)](ticket-02-shared-drive-access-denied.md) | Mary Jane (Finance) | High / SEV-B | Level 1 -> Level 2 | SMB vs. NTFS ACLs on `FS-01`, AGDLP group nesting (`SG_B2_Finance` -> `DL-Share-Finance-RW`), Kerberos token refresh |
+| 3 | [New Hire Onboarding (`Daniel Ortiz`)](ticket-03-new-hire-onboarding.md) | Joe Burrow (Finance) | Normal / SEV-C | Level 1 | `New-CompUsers.ps1`, OU placement, AGDLP share access, `Hide Control Panel` GPO verification (`gpresult /r`) |
+| 4 | [Workstation DNS & Domain Connectivity Failure](ticket-04-dns-connectivity-escalation.md) | George Brown (Finance) | High / SEV-B | Level 1 -> Level 2 | `ipconfig /all`, `nslookup`, AD SRV records, DHCP Option `006` on `AD-1`, L1 -> L2 escalation |
+| 5 | [Suspicious Failed Logons Alert](ticket-05-suspicious-logon-alert.md) | IT Monitoring (Internal) | Emergency / SEV-A | Level 2 | 1-hour SLA response, account containment (`Disable-ADAccount`), Security Event Logs (`4624`/`4625`), incident timeline |
 
 ## Escalation Flow
 
-1. **Level 1 (Help Desk):** Triages incoming tickets, checks auto-assigned priority/SLA, handles standard requests, and gathers logs/diagnostics before escalating.
-2. **Level 2 (Systems Administration):** Takes ownership of high/emergency issues, AD/permissions changes, network diagnostics, hardware escalations, and security alerts.
-3. **Management:** Notified for SLA breaches, security incidents, or policy/approval sign-offs.
+1. **Level 1 (Help Desk — `Tom Brady`):** Triages incoming tickets, checks auto-assigned priority/SLA, resolves frontline requests, and gathers diagnostics before escalating.
+2. **Level 2 (Systems Administration — `Mike Smith`):** Handles escalated tickets, `FS-01` share/NTFS issues, DNS/DHCP troubleshooting, and `SEV-A` security alerts.
+3. **IT Management (`Silas Daley`):** Notified for `SEV-A` security incidents, SLA breaches, and access approvals.

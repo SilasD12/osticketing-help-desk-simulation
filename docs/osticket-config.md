@@ -1,36 +1,31 @@
 # osTicket Configuration
 
-Configuration for departments, staff agents, end users, SLA plans, help topics, and escalation tiers inside osTicket.
+Configuration for departments, staff agents, end users, SLA plans, help topics, and escalation tiers inside osTicket, mapped to the `company.local` Active Directory domain.
 
 ## Departments
 
 | Department | Manager | Scope |
 | --- | --- | --- |
-| Help Desk (Level 1) | Oliver Brown | Frontline triage, password resets, account unlocks, software installs, general troubleshooting |
-| Systems Administration (Level 2) | Emma Stone | Escalated issues, Active Directory administration (users, OUs, GPOs), network and permissions problems, security alerts |
+| Help Desk (Level 1) | Silas Daley | Frontline triage, password resets, account unlocks, software installs, onboarding, basic connectivity checks |
+| Systems Administration (Level 2) | Silas Daley | Escalated tickets, AD/GPO administration, `FS-01` share/NTFS permissions, DNS/DHCP issues, security log investigations |
 
 ## Agents
 
-| Agent | Role | Department |
-| --- | --- | --- |
-| Oliver Brown | Manager | Help Desk (Level 1) |
-| May Fitz | Help Desk Support | Help Desk (Level 1) |
-| Emma Stone | Manager | Systems Administration (Level 2) |
-| Sarah Baker | System Administrator | Systems Administration (Level 2) |
+| Agent | Role | Department | AD Account |
+| --- | --- | --- | --- |
+| Silas Daley | IT Lead / Manager | All Departments | `silas.daley@company.local` |
+| Tom Brady | Help Desk Technician (Level 1) | Help Desk (Level 1) | `tom.brady@company.local` |
+| Mike Smith | Systems Administrator (Level 2) | Systems Administration (Level 2) | `mike.smith@company.local` |
 
 ## Registered End Users
 
-End users registered in osTicket map to accounts in the `homelab.local` Active Directory domain:
+End users registered in osTicket correspond to Finance users in `CompanySites/Branch 2/Users`:
 
-| User | OU | Email |
-| --- | --- | --- |
-| Alice Smith | Accounting | `alicesmith@homelab.local` |
-| Diana Prince | Accounting | `dianaprince@homelab.local` |
-| Jack Smart | Accounting | `jacksmart@homelab.local` |
-| Bob Jones | Management | `bobjones@homelab.local` |
-| Jane Doe | Management | `janedoe@homelab.local` |
-| John Smith | Management | `johnsmith@homelab.local` |
-| Mark Strong | Management | `markstrong@homelab.local` |
+| User | Role | OU / Group | Email |
+| --- | --- | --- | --- |
+| George Brown | Financial Analyst | Branch 2 (`SG_B2_Finance`) | `george.brown@company.local` |
+| Joe Burrow | Accounting Manager | Branch 2 (`SG_B2_Finance`) | `joe.burrow@company.local` |
+| Mary Jane | Accounts Payable Specialist | Branch 2 (`SG_B2_Finance`) | `mary.jane@company.local` |
 
 ## SLA Plans
 
@@ -60,12 +55,12 @@ Help topics auto-assign incoming tickets to the right department, priority, and 
 | Priority | Example Issues | Target First Response | Target Resolution |
 | --- | --- | --- | --- |
 | Emergency | Suspected account compromise, critical outage | 15 min | 1 hour |
-| High | Network outage, broken file share permissions blocking work | 30 min | 4 hours |
+| High | DNS/domain connectivity outage, blocked file share permissions | 30 min | 4 hours |
 | Normal | Password reset, software install, new hire account setup | 1 hour | 8 hours |
 | Low | Standard equipment request, non-urgent questions | 4 hours | 24 hours |
 
 Escalation follows three tiers:
 
-`Help Desk (Level 1)` -> `Systems Administration (Level 2)` -> `Management`
+`Help Desk (Level 1)` -> `Systems Administration (Level 2)` -> `IT Management`
 
-Level 1 handles initial triage, basic fixes, and gathering logs/details before transferring or escalating a ticket to Level 2.
+Level 1 handles initial triage, basic fixes, and gathering diagnostic output before transferring or escalating a ticket to Level 2.
