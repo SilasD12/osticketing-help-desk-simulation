@@ -1,54 +1,53 @@
-# Ticket 01: Account Lockout & Password Reset
+# Ticket 01: Account Lockout & Password Reset (`#963597`)
 
 ## Ticket Metadata
 
 | Field | Value |
 | --- | --- |
+| **Ticket ID** | `#963597` |
+| **Status** | Resolved |
 | **Requester** | George Brown (`george.brown@company.local`, Branch 2 / Finance) |
 | **Workstation** | `LAB-PC.company.local` (`192.168.100.6`) |
-| **Help Topic** | Password Reset |
-| **Department** | Help Desk (Level 1) |
-| **Assigned Agent** | Tom Brady (`tom.brady`) |
-| **Priority / SLA** | Normal / SEV-C (8-hour business hours) |
+| **Source** | Phone |
+| **Help Topic** | Account Lockout / Password Reset |
+| **Assigned Agent** | Tom Brady (Level 1 Support) |
+| **Priority / SLA** | Normal / Default SLA (`SEV-C`) |
 
 ## User Report
 
-> "I got locked out of my workstation (`LAB-PC`) this morning after mistyping my password a few times and can't sign back in to finish my Finance reports."
+> "Hi IT Support,
+> I'm locked out of my account and can't sign in to my workstation (`LAB-PC`). I tried my password a few times this morning and now I'm getting the message that the account is locked. I think I may have been typing my old password after the recent password change, but I'm not sure.
+> Could you please unlock my account and reset my password? I'm in Branch 2 Finance and need to get back in as soon as possible to process invoices."
+
+![Ticket #963597 open in osTicket assigned to Tom Brady](screenshots/ticket-963597-01-intake-open.png)
 
 ## Triage
 
-- Auto-routed to **Help Desk (Level 1)** under **Normal / SEV-C** via the `Password Reset` Help Topic.
-- Confirmed single-user impact (other Branch 2 users can still authenticate to `AD-1`).
-- Verified requester identity before making account changes.
+- Ticket auto-assigned to **Tom Brady** (Level 1) at **Normal** priority under the `Account Lockout / Password Reset` Help Topic.
+- Confirmed single-user impact on `LAB-PC` and verified requester details (`George Brown`, Branch 2 Finance) over the phone before touching the account.
 
-## Investigation & Fix (`AD-1`)
+## Resolution (Delegated ADUC on `company.local`)
 
-1. **Check account status (read-only first)** using the lab's [`Reset-CompUserAccess.ps1`](https://github.com/SilasD12/Active-Directory-Lab-Environment/blob/main/scripts/Reset-CompUserAccess.ps1) script or `Get-ADUser` on `AD-1`:
+1. **Unlocked and reset the account via RSAT ADUC (no Domain Admin privileges):**
+   - Navigated to `company.local -> CompanySites -> Branch 2 -> Users -> George Brown`.
+   - Set a temporary password with **User must change password at next logon** and **Unlock the user's account** both checked.
 
-   ```powershell
-   .\Reset-CompUserAccess.ps1 -SamAccountName george.brown
-   ```
+   ![ADUC Reset Password dialog for George Brown with forced password change and unlock checked](screenshots/ticket-963597-02-aduc-reset-and-unlock.png)
 
-   Or directly with the AD module:
+   *(For scripted/bulk checks on `AD-1`, the lab also includes [`Reset-CompUserAccess.ps1`](https://github.com/SilasD12/Active-Directory-Lab-Environment/blob/main/scripts/Reset-CompUserAccess.ps1).)*
 
-   ```powershell
-   Get-ADUser george.brown -Properties LockedOut, PasswordExpired, AccountLockoutTime, BadPwdCount, Enabled |
-     Select-Object SamAccountName, Enabled, LockedOut, BadPwdCount, AccountLockoutTime, PasswordExpired
-   ```
+2. **Verified least-privilege delegation:**
+   - Confirmed the Level 1 technician account (`Tom Brady`) only holds delegated password-reset/unlock permissions on `Branch 2/Users` and is blocked from deleting user objects (`Mary Jane` delete test denied).
 
-2. **Unlock account and set a temporary password** requiring a change at next logon:
+   ![Least-privilege check showing Level 1 technician denied from deleting Mary Jane in ADUC](screenshots/ticket-963597-03-verify-least-privilege-delete-denied.png)
 
-   ```powershell
-   .\Reset-CompUserAccess.ps1 -SamAccountName george.brown -Unlock -ResetPassword -TicketId INC-0001
-   ```
+3. **Verified forced password change on `LAB-PC`:**
+   - Signed in as `COMPANY\george.brown` with the temporary password and confirmed Windows 11 prompted for a new password immediately at logon.
 
-   (Equivalent in ADUC: `CompanySites -> Branch 2 -> Users -> George Brown` -> **Account** tab -> check **Unlock account**, then **Reset Password** with **User must change password at next logon** checked.)
+   ![Windows 11 logon screen prompting george.brown to set a new password](screenshots/ticket-963597-04-verify-forced-pwd-change-logon.png)
 
-3. **Verify on `LAB-PC`:**
-   - Have `george.brown` sign in with the temporary password and set a new password.
-   - Confirm access to `\\FS-01\Finance` still works normally.
+## Closure
 
-## Closure Notes
+- Sent the resolution reply in osTicket with the temporary password omitted from the ticket thread (shared out-of-band over the phone) and set the ticket status to **Resolved**.
 
-- Documented account unlock and forced password change in the ticket thread (never recording the temporary password in the ticket).
-- Confirmed `george.brown` signed into `LAB-PC` successfully and closed the ticket within `SEV-C`.
+![osTicket #963597 resolution reply from Tom Brady with status set to Resolved](screenshots/ticket-963597-05-ticket-resolved-reply.png)

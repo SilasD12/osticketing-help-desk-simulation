@@ -8,7 +8,7 @@ Each ticket is submitted from `LAB-PC` (`192.168.100.6`) as a `company.local` us
 
 | # | Ticket | Requester | Priority / SLA | Tier | Key Skills |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [Account Lockout & Password Reset](ticket-01-account-lockout-password-reset.md) | George Brown (Finance) | Normal / SEV-C | Level 1 | ADUC & `Reset-CompUserAccess.ps1`, identity verification, forced password change |
+| 1 | [Account Lockout & Password Reset (`#963597`)](ticket-01-account-lockout-password-reset.md) | George Brown (Finance) | Normal / SEV-C | Level 1 | Delegated RSAT ADUC unlock & forced password reset, least-privilege verification, Win11 logon check |
 | 2 | [Shared Drive Access Denied (`\\FS-01\Finance`)](ticket-02-shared-drive-access-denied.md) | Mary Jane (Finance) | High / SEV-B | Level 1 -> Level 2 | SMB vs. NTFS ACLs on `FS-01`, AGDLP group nesting (`SG_B2_Finance` -> `DL-Share-Finance-RW`), Kerberos token refresh |
 | 3 | [New Hire Onboarding (`Daniel Ortiz`)](ticket-03-new-hire-onboarding.md) | Joe Burrow (Finance) | Normal / SEV-C | Level 1 | `New-CompUsers.ps1`, OU placement, AGDLP share access, `Hide Control Panel` GPO verification (`gpresult /r`) |
 | 4 | [Workstation DNS & Domain Connectivity Failure](ticket-04-dns-connectivity-escalation.md) | George Brown (Finance) | High / SEV-B | Level 1 -> Level 2 | `ipconfig /all`, `nslookup`, AD SRV records, DHCP Option `006` on `AD-1`, L1 -> L2 escalation |

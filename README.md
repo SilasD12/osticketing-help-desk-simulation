@@ -42,7 +42,7 @@ Five end-to-end tickets tied directly to `AD-1`, `FS-01`, `LAB-PC`, and the lab'
 
 | # | Ticket | SLA | Tier | Focus |
 | --- | --- | --- | --- | --- |
-| 1 | [Account Lockout & Password Reset](tickets/ticket-01-account-lockout-password-reset.md) | SEV-C | L1 | ADUC / `Reset-CompUserAccess.ps1` unlock & forced password reset |
+| 1 | [Account Lockout & Password Reset (`#963597`)](tickets/ticket-01-account-lockout-password-reset.md) | SEV-C | L1 | Delegated ADUC unlock/reset, least-privilege check, forced password change on `LAB-PC` |
 | 2 | [Shared Drive Access Denied (`\\FS-01\Finance`)](tickets/ticket-02-shared-drive-access-denied.md) | SEV-B | L1 -> L2 | SMB vs. NTFS ACLs, AGDLP group nesting, Kerberos token refresh |
 | 3 | [New Hire Onboarding (`Daniel Ortiz`)](tickets/ticket-03-new-hire-onboarding.md) | SEV-C | L1 | `New-CompUsers.ps1`, OU placement, share access, GPO verification |
 | 4 | [Workstation DNS & Domain Connectivity Failure](tickets/ticket-04-dns-connectivity-escalation.md) | SEV-B | L1 -> L2 | `ipconfig`, `nslookup`, SRV records, DHCP Option `006`, L1 -> L2 escalation |
@@ -75,6 +75,7 @@ Full write-up in [docs/network-routing.md](docs/network-routing.md).
 └── tickets/
     ├── README.md            # Ticket index and escalation overview
     ├── template.md          # Standard ticket documentation template
+    ├── screenshots/         # Ticket execution and verification screenshots
     ├── ticket-01-account-lockout-password-reset.md
     ├── ticket-02-shared-drive-access-denied.md
     ├── ticket-03-new-hire-onboarding.md
